@@ -1,0 +1,151 @@
+import { CLERK, celoscan, short } from "@/lib/clerk";
+
+const rails = [
+  {
+    n: "01",
+    title: "Signs in without the password",
+    body: "Clerk opens my vendor dashboards through Agent Vault. Agent Vault types the login, Clerk only ever holds placeholder tokens, so a leaked prompt leaks nothing.",
+    tone: "blue",
+  },
+  {
+    n: "02",
+    title: "Pays per request over x402",
+    body: "When a check needs data or compute, Clerk pays for that one request in USD₮ on Celo through the native x402 facilitator. No accounts, no monthly plan.",
+    tone: "red",
+  },
+  {
+    n: "03",
+    title: "Spends from my wallet, inside my limits",
+    body: "Clerk acts from my Altana smart agentic wallet with a session key I grant: a daily cap, a contract allowlist and an expiry, enforced on chain. One transaction revokes it.",
+    tone: "mint",
+  },
+];
+
+export default function Home() {
+  return (
+    <>
+      <section className="hero">
+        <div className="wrap hero-grid">
+          <div>
+            <p className="eyebrow">Agents Open for Business · Celo mainnet</p>
+            <h1>
+              Clerk does my vendor ops.
+              <br />
+              <span className="hl">It can&apos;t overspend.</span>
+            </h1>
+            <p className="lede">
+              I run a handful of live projects and every one of them depends on vendors: hosting, data, RPC, model APIs. Clerk is
+              the agent that checks them, pays for what the check needs and leaves a receipt for every cent, without ever holding
+              my passwords or my treasury key.
+            </p>
+            <div className="cta-row">
+              <a className="btn btn-primary" href="#policy">See the policy</a>
+              <a className="btn" href={CLERK.repo} target="_blank" rel="noreferrer">Read the code</a>
+            </div>
+          </div>
+          <Receipt />
+        </div>
+      </section>
+
+      <section id="job" className="section">
+        <div className="wrap">
+          <p className="eyebrow">The job</p>
+          <h2>A real user, a real job: me, every week.</h2>
+          <div className="rails">
+            {rails.map((r) => (
+              <article key={r.n} className={`rail rail-${r.tone}`}>
+                <span className="rail-n">{r.n}</span>
+                <h3>{r.title}</h3>
+                <p>{r.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="policy" className="section section-ink">
+        <div className="wrap policy-grid">
+          <div>
+            <p className="eyebrow eyebrow-light">Policy</p>
+            <h2>The limits live on chain, not in a prompt.</h2>
+            <p>
+              Clerk checks every payment against the same policy before it signs, and the Altana wallet checks it again on chain.
+              When Clerk hits the cap the payment is refused and the run stops. When I revoke the session, the next call reverts.
+            </p>
+          </div>
+          <dl className="policy-card">
+            <div><dt>Daily cap</dt><dd>{CLERK.policy.dailyCap}</dd></div>
+            <div><dt>Per request</dt><dd>{CLERK.policy.perRequest}</dd></div>
+            <div><dt>Expiry</dt><dd>{CLERK.policy.expiry}</dd></div>
+            <div><dt>Allowlist</dt><dd>{CLERK.policy.allowlist.join(" · ")}</dd></div>
+            <div><dt>Session</dt><dd><span className="pill pill-wait">Not granted yet</span></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="ledger" className="section">
+        <div className="wrap">
+          <p className="eyebrow">Ledger</p>
+          <h2>Every transaction carries my tag.</h2>
+          <div className="ids">
+            <Id label="Agent wallet" value={CLERK.agentWallet} href={celoscan(CLERK.agentWallet)} note="Altana smart agentic wallet" />
+            <Id label="Session key" value={CLERK.sessionKey} note="Signs for Clerk, holds no funds" />
+            <Id label="Attribution tag" value={CLERK.tag} note="ERC-8021, on every mainnet call" mono />
+            <Id
+              label="ERC-8004 identity"
+              value={CLERK.erc8004AgentId ? `#${CLERK.erc8004AgentId}` : "Pending"}
+              href={celoscan(CLERK.identityRegistry)}
+              note="Identity Registry on Celo"
+            />
+          </div>
+          <div className="empty">
+            <p>
+              <strong>No mainnet activity yet.</strong> The first run will show here with every payment, the policy that allowed it
+              and its Celoscan link.
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Id({ label, value, note, href, mono }: { label: string; value: string; note: string; href?: string; mono?: boolean }) {
+  const shown = value.startsWith("0x") && value.length === 42 ? short(value) : value;
+  return (
+    <div className="id">
+      <span className="id-label">{label}</span>
+      {href ? (
+        <a className={`id-value ${mono ? "mono" : ""}`} href={href} target="_blank" rel="noreferrer" title={value}>
+          {shown}
+        </a>
+      ) : (
+        <span className={`id-value ${mono ? "mono" : ""}`} title={value}>{shown}</span>
+      )}
+      <span className="id-note">{note}</span>
+    </div>
+  );
+}
+
+function Receipt() {
+  return (
+    <figure className="receipt" aria-label="Example receipt of one Clerk run">
+      <div className="receipt-head">
+        <span>CLERK · OPS RUN</span>
+        <span>PREVIEW</span>
+      </div>
+      <ul>
+        <li><span>Sign in · vendor dashboard</span><span className="ok">via Agent Vault</span></li>
+        <li><span>x402 · chain data</span><span>0.01 USD₮</span></li>
+        <li><span>x402 · uptime check</span><span>0.01 USD₮</span></li>
+        <li><span>x402 · extra request</span><span className="no">refused · cap</span></li>
+        <li><span>Receipt · ClerkLedger</span><span className="ok">recorded</span></li>
+      </ul>
+      <div className="receipt-total">
+        <span>Spent today</span>
+        <span>0.02 / 0.50</span>
+      </div>
+      <p className="receipt-foot">tag {CLERK.tag}</p>
+    </figure>
+  );
+}

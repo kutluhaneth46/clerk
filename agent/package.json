@@ -1,0 +1,27 @@
+{
+  "name": "clerk-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clerk: an ops agent that signs in to my vendor sites without seeing the password, pays per request over x402 and acts from an Altana wallet under a session key I can revoke",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "whoami": "tsx scripts/whoami.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@altananetwork/sdk": "^1.2.0",
+    "@celo/attribution-tags": "^0.7.0",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

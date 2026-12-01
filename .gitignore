@@ -1,0 +1,16 @@
+node_modules/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.next/
+.vercel/
+*.key
+.env
+.env.*
+!.env.example
+secrets/
+coverage/
+lcov.info
+web/next-env.d.ts
+web/tsconfig.tsbuildinfo
+agent/dist/

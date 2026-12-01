@@ -1,0 +1,14 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Clerk",
+  "description": "My ops agent. It signs in to my vendor sites through Agent Vault without seeing the password, pays per request over x402 and acts from my Altana wallet under a session key I can cap and revoke.",
+  "image": "https://clerk.kutluhaneth.com/logo.svg",
+  "services": [
+    { "name": "web", "endpoint": "https://clerk.kutluhaneth.com" },
+    { "name": "wallet", "endpoint": "eip155:42220:0x3F6463b5A95b19A8ACE3364809a050B46a6d7600" }
+  ],
+  "x402Support": true,
+  "active": true,
+  "supportedTrust": ["reputation"],
+  "registrations": []
+}
