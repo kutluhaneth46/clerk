@@ -25,7 +25,17 @@ export const setupTxs = [
   { label: "Paid 0.01 USD₮ for the Chainstack Celo RPC over x402", hash: "0x7559874ed14b17a26cc650eb7def39ef5481468bd7548cbb5302e1bc07f2aab6" },
   { label: "Approved a 0.50 USD₮ cap for Permit2 and set its checker", hash: "0x2bda607eb98f9a9bc1436fddc99a955526e6dc48cc49b3271cd58968baf3a080" },
   { label: "Revoked the session key on the account and in KeyStore", hash: "0xf57fc9f0e9056ef6f4975b4cac60e88f196e13d836865c3c9d34aa33e4ef2f94" },
-  { label: "Paid 0.103 USD₮ for a YouTube transcript, above the 0.10 card cap", hash: "0x9cb04c499d7776ca4e115533a1a5f58496b45c2a79e1c7d07417bb2fad360e07" },
+  { label: "Finding: Agent Vault settled 0.103 USD₮ after seller approval, above its 0.10 card cap", hash: "0x9cb04c499d7776ca4e115533a1a5f58496b45c2a79e1c7d07417bb2fad360e07" },
+] as const;
+
+export const refusals = [
+  {
+    label: "Clerk refused a 0.103 USD₮ YouTube transcript quote against its 0.05 per request cap",
+    reason: "over_request_cap",
+    at: "1 Dec 2026 22:58 UTC",
+    spend: "0",
+    payRequestSent: false,
+  },
 ] as const;
 
 export const celoscanTx = (h: string) => `https://celoscan.io/tx/${h}`;

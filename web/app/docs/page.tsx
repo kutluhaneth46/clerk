@@ -58,9 +58,15 @@ export default function Docs() {
         </p>
         <p>
           Buy marketplace payments also go through Agent Vault, from a custodial wallet that can only pay Buy routes. I paid
-          0.01 USD₮ for a Chainstack Celo RPC call over x402. I then called a YouTube transcript route priced at 0.103 USD₮,
-          above the Agent Vault card&apos;s 0.10 per payment cap, expecting a refusal. After the first approval for that seller,
-          Agent Vault settled the 0.103 payment instead of returning limit_reached. Both receipts are listed on the home page.
+          0.01 USD₮ for a Chainstack Celo RPC call over x402. Clerk now quotes every Buy route from the public catalog and
+          checks that price against its own 0.05 USD₮ per request cap before any pay request is created. I ran the same
+          0.103 USD₮ YouTube transcript quote with a 0.05 max; Clerk refused it with over_request_cap, no payment was
+          created, and nothing was spent.
+        </p>
+        <p>
+          Finding: earlier, after the first approval for that YouTube seller, Agent Vault settled a 0.103 USD₮ payment
+          even though the agent card&apos;s per payment cap is 0.10. That is why Clerk enforces its own cap first. The
+          settlement and the later Clerk refusal are both listed on the home page.
         </p>
 
         <h2>Status</h2>

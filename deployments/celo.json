@@ -76,10 +76,27 @@
         "outcome": "paid",
         "expected": "limit_reached",
         "cardCapPerPayment": "0.10",
-        "note": "The 0.103 route was meant to hit the 0.10 Agent Vault per payment cap. After the first seller approval, Agent Vault settled the payment instead of refusing it.",
+        "note": "Finding: after the first seller approval, Agent Vault settled this 0.103 USD\u20ae payment even though the agent card's per payment cap is 0.10. This is why Clerk now checks its own 0.05 per request cap against the quoted price and refuses locally before any pay request.",
         "block": "84264885",
-        "at": "2026-12-01T22:54:03Z"
+        "at": "2026-12-01T22:54:03Z",
+        "role": "finding"
       }
-    ]
+    ],
+    "clerkRefusal": {
+      "route": "https://gateway.usebuy.ai/v1/social/youtube/tools/apify-starvibe-youtube-video-transcript",
+      "title": "Youtube Video Transcript",
+      "quotedAmount": "0.103",
+      "token": "USDT",
+      "maxAmount": "0.05",
+      "clerkPerRequestCap": "0.05",
+      "reason": "over_request_cap",
+      "outcome": "refused_by_clerk",
+      "payRequestSent": false,
+      "spend": "0",
+      "balanceBefore": "0.237",
+      "balanceAfter": "0.237",
+      "at": "2026-12-01T22:58:57.287Z",
+      "note": "Clerk quoted the same 0.103 route, compared it to its own 0.05 per request cap, and refused before any Agent Vault pay request was created."
+    }
   }
 }

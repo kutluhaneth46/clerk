@@ -49,3 +49,21 @@ describe("policy", () => {
     expect(decide(policy(), new SpendBook(), req(1n, { token: USDT.toLowerCase() as `0x${string}` })).ok).toBe(true);
   });
 });
+
+describe("Clerk per request cap on a Buy quote", () => {
+  it("refuses a 0.103 USD₮ quote against the 0.05 per request cap", () => {
+    const p = policy({
+      dailyCap: 500_000n,
+      vendors: [{ id: "rpc", name: "YouTube transcript", kind: "x402", url: "https://gateway.usebuy.ai", maxPerRequest: 50_000n }],
+    });
+    expect(decide(p, new SpendBook(), req(103_000n))).toEqual({ ok: false, reason: "over_request_cap" });
+  });
+
+  it("allows a 0.01 USD₮ quote inside the 0.05 cap", () => {
+    const p = policy({
+      dailyCap: 500_000n,
+      vendors: [{ id: "rpc", name: "Celo RPC", kind: "x402", url: "https://gateway.usebuy.ai", maxPerRequest: 50_000n }],
+    });
+    expect(decide(p, new SpendBook(), req(10_000n))).toEqual({ ok: true, remainingAfter: 490_000n });
+  });
+});

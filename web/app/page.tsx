@@ -1,4 +1,4 @@
-import { CLERK, celoscan, celoscanTx, setupTxs, short } from "@/lib/clerk";
+import { CLERK, celoscan, celoscanTx, refusals, setupTxs, short } from "@/lib/clerk";
 
 const rails = [
   {
@@ -101,12 +101,17 @@ export default function Home() {
             <Id label="ClerkLedger" value={CLERK.ledger} href={celoscan(CLERK.ledger)} note="One receipt per job, on Celo" />
           </div>
           <div className="empty">
-            <p><strong>Live on Celo mainnet.</strong> I signed in to huggingface.co through Agent Vault without seeing the password. Transactions from my Altana agent wallet each carry my tag. Buy payments were settled from the Agent Vault wallet over x402, including a 0.103 USD₮ YouTube transcript call that sat above the 0.10 card cap and still went through.</p>
+            <p><strong>Live on Celo mainnet.</strong> I signed in to huggingface.co through Agent Vault without seeing the password. Transactions from my Altana agent wallet each carry my tag. Clerk quotes every Buy route and refuses it locally when the price is over its 0.05 USD₮ per request cap, before any pay request is created. A 0.103 USD₮ YouTube transcript quote was refused that way, with no spend.</p>
             <ol className="txs">
               {setupTxs.map((t) => (
                 <li key={t.hash}>
                   <span>{t.label}</span>
                   <a href={celoscanTx(t.hash)} target="_blank" rel="noreferrer">{short(t.hash)}</a>
+                </li>
+              ))}
+              {refusals.map((t) => (
+                <li key={t.at}>
+                  <span>{t.label}. Spend {t.spend}, no pay request sent, {t.at}.</span>
                 </li>
               ))}
             </ol>
@@ -144,7 +149,8 @@ function Receipt() {
       <ul>
         <li><span>Sign in · huggingface.co</span><span className="ok">via Agent Vault</span></li>
         <li><span>x402 · Chainstack Celo RPC</span><span>0.01 USD₮</span></li>
-        <li><span>x402 · YouTube transcript, above the 0.10 cap</span><span>0.103 USD₮</span></li>
+        <li><span>x402 · YouTube transcript, Clerk 0.05 cap</span><span className="no">refused</span></li>
+        <li><span>Finding · Agent Vault card cap 0.10</span><span>0.103 USD₮ paid</span></li>
         <li><span>Permit2 · capped allowance</span><span>0.50 USD₮</span></li>
         <li><span>Session key</span><span className="no">revoked</span></li>
       </ul>
