@@ -6,7 +6,7 @@ export const CLERK = {
   usdt: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
   erc8004AgentId: "10204" as string | null,
   ledger: "0xe77648F2C7D3D3fc998a0A2520474AE6D77D26DC",
-  sessionUntil: "8 Dec 2026 22:08 UTC",
+  sessionUntil: "Revoked on 1 Dec 2026 22:47 UTC",
   repo: "https://github.com/kutluhaneth46/clerk",
   policy: {
     dailyCap: "0.50 USD₮ per day",
@@ -22,6 +22,9 @@ export const setupTxs = [
   { label: "Deployed ClerkLedger and set its USD₮ daily limit", hash: "0xa53cdb23022476caefa8b8a976a6b60a8a6e10625484f80b740e17c5e5e30fb8" },
   { label: "Granted the session key its cap, allowlist and expiry", hash: "0x62fa3a60bf8dee6d397034e56e7727f77448317d2dcf0bacae44cab9b66fd4f0" },
   { label: "Registered the session key in Altana KeyStore", hash: "0x89f6fdd1b59415c6451c27ff2cacd526395968dc9c73cdf47ae7895a2721418a" },
+  { label: "Paid 0.01 USD₮ for the Chainstack Celo RPC over x402", hash: "0x7559874ed14b17a26cc650eb7def39ef5481468bd7548cbb5302e1bc07f2aab6" },
+  { label: "Approved a 0.50 USD₮ cap for Permit2 and set its checker", hash: "0x2bda607eb98f9a9bc1436fddc99a955526e6dc48cc49b3271cd58968baf3a080" },
+  { label: "Revoked the session key on the account and in KeyStore", hash: "0xf57fc9f0e9056ef6f4975b4cac60e88f196e13d836865c3c9d34aa33e4ef2f94" },
 ] as const;
 
 export const celoscanTx = (h: string) => `https://celoscan.io/tx/${h}`;

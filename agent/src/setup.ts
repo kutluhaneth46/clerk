@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { tagCalls, attributionTag, attributionCodes, NATIVE_TOKEN } from "@altananetwork/sdk";
+import { tagCalls, attributionTag, attributionCodes, NATIVE_TOKEN, buildApproveTokenForPermit2Call, buildSetCheckerApprovalCall, PERMIT2_ADDRESS } from "@altananetwork/sdk";
 import {
   concat,
   encodeAbiParameters,
@@ -132,10 +132,45 @@ export async function taggedGrant(args: {
   );
 }
 
+export async function taggedRevoke(args: {
+  wallet: { address: Address };
+  signer: unknown;
+  sessionOrPublicKey: Hex | { publicKey: Hex };
+  network: unknown;
+  feeToken?: Address | readonly Address[];
+}) {
+  const base = dirname(fileURLToPath(import.meta.resolve("@altananetwork/sdk")));
+  const r = (await import(pathToFileURL(join(base, "revokeSession.js")).href)) as {
+    runRevokeSession: (...a: any[]) => Promise<any>;
+  };
+  return r.runRevokeSession(
+    args.wallet,
+    args.signer,
+    args.sessionOrPublicKey,
+    { networks: [args.network], ...(args.feeToken ? { feeToken: args.feeToken } : {}) },
+    await taggedLegDeps(),
+  );
+}
+
 
 const SESSION_EXPIRY = 1796767734;
 const SESSION_KEY_ID = "0x3398363423e973a25e26bace624e65d1f8e9096efbd904ca17f5e971805c3bfe" as Hex;
-export { SESSION_EXPIRY, SESSION_KEY_ID };
+const SESSION_KEY_HASH = "0x57d0fce4140ae0c9a640922f4756b39db336b95f368ffafa4fe48721eb6f0a7a" as Hex;
+const SESSION_PUBLIC_KEY = "0x0407913f50a54834d8715cbcc5e24a6f674e5f57f3cc139304e9ddaddfbeac0c4db977aebf9506b4c55bebb0a7f2c105773b344bffeff5a45151f02ec5c67bf63c" as Hex;
+export { SESSION_EXPIRY, SESSION_KEY_ID, SESSION_KEY_HASH, SESSION_PUBLIC_KEY };
+
+/** Capped USDT approval for Permit2 plus Permit2 as the session key's signature checker. */
+export function permit2CapCalls() {
+  return [
+    buildApproveTokenForPermit2Call(CELO_TOKENS.USDT, POLICY.usdtDailyCap),
+    buildSetCheckerApprovalCall({
+      wallet: WALLETS.agentWallet,
+      keyHash: SESSION_KEY_HASH,
+      checker: PERMIT2_ADDRESS,
+      isApproved: true,
+    }),
+  ];
+}
 
 /** Build the KeyStore registerKey call for the already granted session. */
 export async function keystoreRegisterCall(publicKey: Hex) {

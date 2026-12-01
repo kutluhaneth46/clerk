@@ -79,7 +79,7 @@ export default function Home() {
             <div><dt>Expiry</dt><dd>{CLERK.policy.expiry}</dd></div>
             <div><dt>Relay fees</dt><dd>{CLERK.policy.fees}</dd></div>
             <div><dt>Allowlist</dt><dd>{CLERK.policy.allowlist.join(" · ")}</dd></div>
-            <div><dt>Session</dt><dd><span className="pill pill-ok">Granted until {CLERK.sessionUntil}</span></dd></div>
+            <div><dt>Session</dt><dd><span className="pill">{CLERK.sessionUntil}</span></dd></div>
           </dl>
         </div>
       </section>
@@ -101,7 +101,7 @@ export default function Home() {
             <Id label="ClerkLedger" value={CLERK.ledger} href={celoscan(CLERK.ledger)} note="One receipt per job, on Celo" />
           </div>
           <div className="empty">
-            <p><strong>Setup on Celo mainnet.</strong> Every transaction below carries my tag.</p>
+            <p><strong>Live on Celo mainnet.</strong> I signed in to huggingface.co through Agent Vault without seeing the password. Transactions from my Altana agent wallet each carry my tag. The Chainstack payment was settled from the Agent Vault wallet over x402.</p>
             <ol className="txs">
               {setupTxs.map((t) => (
                 <li key={t.hash}>
@@ -110,7 +110,6 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <p className="muted">Payments and receipts from real runs will be listed here next.</p>
           </div>
         </div>
       </section>
@@ -137,21 +136,20 @@ function Id({ label, value, note, href, mono }: { label: string; value: string; 
 
 function Receipt() {
   return (
-    <figure className="receipt" aria-label="Example receipt of one Clerk run">
+    <figure className="receipt" aria-label="Receipt of a live Clerk run">
       <div className="receipt-head">
         <span>CLERK · OPS RUN</span>
-        <span>PREVIEW</span>
+        <span>LIVE</span>
       </div>
       <ul>
-        <li><span>Sign in · vendor dashboard</span><span className="ok">via Agent Vault</span></li>
-        <li><span>x402 · chain data</span><span>0.01 USD₮</span></li>
-        <li><span>x402 · uptime check</span><span>0.01 USD₮</span></li>
-        <li><span>x402 · extra request</span><span className="no">refused · cap</span></li>
-        <li><span>Receipt · ClerkLedger</span><span className="ok">recorded</span></li>
+        <li><span>Sign in · huggingface.co</span><span className="ok">via Agent Vault</span></li>
+        <li><span>x402 · Chainstack Celo RPC</span><span>0.01 USD₮</span></li>
+        <li><span>Permit2 · capped allowance</span><span>0.50 USD₮</span></li>
+        <li><span>Session key</span><span className="no">revoked</span></li>
       </ul>
       <div className="receipt-total">
-        <span>Spent today</span>
-        <span>0.02 / 0.50</span>
+        <span>Paid over x402</span>
+        <span>0.01 USD₮</span>
       </div>
       <p className="receipt-foot">tag {CLERK.tag}</p>
     </figure>

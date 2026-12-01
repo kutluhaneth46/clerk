@@ -51,11 +51,22 @@ export default function Docs() {
           wallet. Its registration file is at <a href="/agent.json">/agent.json</a>.
         </p>
 
+        <h2>Agent Vault</h2>
+        <p>
+          Clerk signs in to vendor sites through Agent Vault. I pointed it at huggingface.co. Agent Vault types the login,
+          Clerk only ever holds placeholder tokens, and it never sees the password.
+        </p>
+        <p>
+          Buy marketplace payments also go through Agent Vault, from a custodial wallet that can only pay Buy routes. I paid
+          0.01 USD₮ for a Chainstack Celo RPC call over x402. That receipt is listed on the home page.
+        </p>
+
         <h2>Status</h2>
         <p>
           Live on Celo mainnet. ClerkLedger is at <a href={celoscan(CLERK.ledger)}><code>{CLERK.ledger}</code></a> and Clerk is
-          agent #{CLERK.erc8004AgentId} in the Identity Registry. The three setup transactions are listed on the home page
-          and each carries my tag. The session key is also in Altana KeyStore, so any third party can verify it.
+          agent #{CLERK.erc8004AgentId} in the Identity Registry. I granted the session key, registered it in Altana KeyStore,
+          approved a 0.50 USD₮ cap for Permit2, then revoked the key on the account and in KeyStore. The home page lists
+          every transaction, and each one from my agent wallet carries my tag. The session is now revoked.
         </p>
       </div>
     </section>

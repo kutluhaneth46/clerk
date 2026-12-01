@@ -31,6 +31,40 @@
     ],
     "keystoreTx": "0x89f6fdd1b59415c6451c27ff2cacd526395968dc9c73cdf47ae7895a2721418a",
     "keyId": "0x3398363423e973a25e26bace624e65d1f8e9096efbd904ca17f5e971805c3bfe",
-    "keyStore": "0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c"
+    "keyStore": "0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c",
+    "status": "revoked",
+    "revokedAt": "2026-12-01T22:47:26Z",
+    "revokeTx": "0xf57fc9f0e9056ef6f4975b4cac60e88f196e13d836865c3c9d34aa33e4ef2f94"
+  },
+  "permit2": {
+    "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+    "token": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
+    "allowance": "500000",
+    "allowanceUSDT": "0.50",
+    "checkerApproved": true,
+    "tx": "0x2bda607eb98f9a9bc1436fddc99a955526e6dc48cc49b3271cd58968baf3a080"
+  },
+  "agentVault": {
+    "wallet": "0xfbd76edf2e43c20626c299d340f37aab80882473",
+    "signIn": {
+      "site": "https://huggingface.co/login",
+      "at": "2026-12-01T22:41:02.166Z",
+      "signedIn": true,
+      "how": "Agent Vault filled placeholder tokens, Clerk never saw the password"
+    },
+    "payments": [
+      {
+        "route": "https://gateway.usebuy.ai/chainstack/celo",
+        "title": "Chainstack Celo RPC",
+        "amount": "0.01",
+        "token": "USDT",
+        "idempotencyKey": "clerk-chainstack-celo-001",
+        "paymentId": "pay:jn746s9avvke1k1030yqbh63th8k9vsg:clerk-chainstack-celo-001",
+        "tx": "0x7559874ed14b17a26cc650eb7def39ef5481468bd7548cbb5302e1bc07f2aab6",
+        "outcome": "paid",
+        "block": "84264265",
+        "at": "2026-12-01T22:43:43Z"
+      }
+    ]
   }
 }

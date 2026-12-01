@@ -10,14 +10,17 @@ Built for Agents Open for Business on Celo mainnet. Site: https://clerk.kutluhan
 
 ## Status
 
-Live on Celo mainnet. Three setup transactions are out, each carries my tag and each was checked on chain:
+Live on Celo mainnet. Every transaction below was checked on chain. The ones from my Altana agent wallet each carry my tag.
 
 * I registered my ERC-8004 identity as agent 10204, with the agent URI at clerk.kutluhaneth.com/agent.json.
 * I deployed ClerkLedger at 0xe77648F2C7D3D3fc998a0A2520474AE6D77D26DC and set its USD₮ daily limit.
-* I granted the session key its cap, allowlist and expiry.
-* I registered the session key in Altana KeyStore so any third party can verify it.
+* I granted the session key its cap, allowlist and expiry, then registered it in Altana KeyStore.
+* I signed in to huggingface.co through Agent Vault. Clerk only held placeholder tokens and never saw the password.
+* I paid 0.01 USD₮ for a Chainstack Celo RPC call over x402 on Buy, from the Agent Vault wallet. Receipt: [0x7559874ed14b17a26cc650eb7def39ef5481468bd7548cbb5302e1bc07f2aab6](https://celoscan.io/tx/0x7559874ed14b17a26cc650eb7def39ef5481468bd7548cbb5302e1bc07f2aab6).
+* I approved a 0.50 USD₮ cap for Permit2 and set Permit2 as the session key's signature checker: [0x2bda607eb98f9a9bc1436fddc99a955526e6dc48cc49b3271cd58968baf3a080](https://celoscan.io/tx/0x2bda607eb98f9a9bc1436fddc99a955526e6dc48cc49b3271cd58968baf3a080).
+* I revoked the session key on the account and in KeyStore, in one tagged transaction: [0xf57fc9f0e9056ef6f4975b4cac60e88f196e13d836865c3c9d34aa33e4ef2f94](https://celoscan.io/tx/0xf57fc9f0e9056ef6f4975b4cac60e88f196e13d836865c3c9d34aa33e4ef2f94). KeyStore now reports the key as invalid.
 
-Addresses and hashes are in `deployments/celo.json`. The three stages run from `agent/scripts/mainnet.ts`, one per run, and each one needs `CLERK_MAINNET=1`. Altana's grantSession does not tag by itself, so `agent/src/setup.ts` puts my tag on every intent it sends and refuses to send one without it.
+Addresses and hashes are in `deployments/celo.json`. Mainnet stages run from `agent/scripts/mainnet.ts`, one per run, and each one needs `CLERK_MAINNET=1`. Altana's grantSession and revokeSession do not tag by themselves, so `agent/src/setup.ts` puts my tag on every intent they send and refuses to send one without it. Agent Vault sign in and Buy payments run from `agent/scripts/av-signin.ts` and `agent/scripts/av-pay.ts`.
 
 ## Layout
 
@@ -33,6 +36,7 @@ Addresses and hashes are in `deployments/celo.json`. The three stages run from `
 | --- | --- |
 | Agent wallet, Altana, EIP-7702 | `0x3F6463b5A95b19A8ACE3364809a050B46a6d7600` |
 | Session key, holds no funds | `0x3b1ff7666173A39e9681CAfadEa30d3f4A1E6F21` |
+| Agent Vault wallet, Buy payments only | `0xfbd76edf2e43c20626c299d340f37aab80882473` |
 
 Keys are loaded at runtime from files outside the repo and are never printed or committed.
 

@@ -4,6 +4,8 @@
 //   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts deploy
 //   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts grant
 //   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts keystore
+//   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts permit2
+//   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts revoke
 //   npx tsx scripts/mainnet.ts verify <txHash>         read only
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { CELO, createPrivateKeySigner, signerFromPrivateKey, NATIVE_TOKEN, buildErc8004RegisterCall } from "@altananetwork/sdk";
@@ -14,7 +16,7 @@ import { AGENT_CARD_URL, ATTRIBUTION_TAG, ERC8004, KEY_FILES, WALLETS } from "..
 import { createClerkAltanaClient, confirmTagged } from "../src/altana.js";
 import { loadKey } from "../src/keys.js";
 import { createClerkPublicClient } from "../src/wallet.js";
-import { ledgerAddress, ledgerDeployCalls, POLICY, sessionExpiry, sessionPermissions, taggedGrant, tagged, keystoreRegisterCall, keyIsValid, SESSION_KEY_ID } from "../src/setup.js";
+import { ledgerAddress, ledgerDeployCalls, POLICY, sessionExpiry, sessionPermissions, taggedGrant, taggedRevoke, tagged, keystoreRegisterCall, keyIsValid, permit2CapCalls, SESSION_KEY_ID, SESSION_PUBLIC_KEY } from "../src/setup.js";
 
 const LOG = "/workspace/clerk-notes/mainnet-log.json";
 const stage = process.argv[2] ?? "quote";
@@ -64,6 +66,12 @@ if (stage === "quote") {
     const q4 = await client.quoteExecute({ wallet, signer: admin, calls: [built.call], feeToken: NATIVE_TOKEN });
     console.log("keystore quote"); show(q4);
   }
+  const q5 = await client.quoteExecute({ wallet, signer: admin, calls: permit2CapCalls(), feeToken: NATIVE_TOKEN });
+  console.log("permit2 cap quote"); show(q5);
+  const q6 = await client.quoteRevokeSession({
+    wallet, signer: admin, session: SESSION_PUBLIC_KEY, feeToken: NATIVE_TOKEN,
+  });
+  console.log("revoke quote"); show(q6);
   console.log("KeyStore isValidKey", await keyIsValid());
 } else if (stage === "register") {
   if (await pc.getCode({ address: WALLETS.agentWallet })) console.log("note: wallet already delegated");
@@ -118,6 +126,25 @@ if (stage === "quote") {
   const ok = await keyIsValid();
   console.log("KeyStore isValidKey", ok, SESSION_KEY_ID);
   if (!ok) throw new Error("KeyStore does not yet show the session as valid");
+} else if (stage === "permit2") {
+  const r = await client.execute({ wallet, signer: admin, calls: permit2CapCalls(), agentIdentity: false, feeToken: NATIVE_TOKEN });
+  show(r);
+  note({ stage, result: r, allowance: "500000", checker: "Permit2" });
+  if (r.status !== "CONFIRMED" || !r.transactionHash) throw new Error("permit2 cap did not confirm, stop");
+  await confirmTagged(pc, r.transactionHash);
+  console.log("TAG VERIFIED on chain for", r.transactionHash);
+} else if (stage === "revoke") {
+  const res = await taggedRevoke({
+    wallet, signer: admin, network: CELO, feeToken: NATIVE_TOKEN, sessionOrPublicKey: SESSION_PUBLIC_KEY,
+  });
+  const { cacheSync: _c, ...printable } = res;
+  show(printable);
+  note({ stage, result: printable });
+  if (printable.status !== "revoked") throw new Error("revoke did not finish as revoked, stop");
+  for (const leg of res.legs) if (leg.transactionHash) { await confirmTagged(pc, leg.transactionHash); console.log("TAG VERIFIED", leg.transactionHash); }
+  const ok = await keyIsValid();
+  console.log("KeyStore isValidKey after revoke", ok);
+  if (ok) throw new Error("KeyStore still shows the session as valid after revoke");
 } else if (stage === "verify") {
   const hash = process.argv[3] as Hex;
   const v = await verifyTx({ client: pc, hash });
