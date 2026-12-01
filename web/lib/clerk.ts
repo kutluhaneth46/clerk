@@ -1,6 +1,7 @@
 export const CLERK = {
   tag: "celo_bdf6714bcd7b",
   agentWallet: "0x3F6463b5A95b19A8ACE3364809a050B46a6d7600",
+  agentVaultWallet: "0xfbd76edf2e43c20626c299d340f37aab80882473",
   sessionKey: "0x3b1ff7666173A39e9681CAfadEa30d3f4A1E6F21",
   identityRegistry: "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   usdt: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
@@ -35,6 +36,63 @@ export const refusals = [
     at: "1 Dec 2026 22:58 UTC",
     spend: "0",
     payRequestSent: false,
+  },
+] as const;
+
+export const evidence = [
+  {
+    tone: "blue",
+    status: "Signed in",
+    title: "huggingface.co sign in",
+    body: "Agent Vault typed the login with placeholder tokens. Clerk never saw the password.",
+  },
+  {
+    tone: "mint",
+    status: "Paid 0.01 USD₮",
+    title: "Chainstack Celo RPC",
+    body: "x402 payment from the Agent Vault wallet through Celo's native facilitator.",
+    hash: "0x7559874ed14b17a26cc650eb7def39ef5481468bd7548cbb5302e1bc07f2aab6",
+  },
+  {
+    tone: "red",
+    status: "Refused, spend 0",
+    title: "Clerk 0.05 per request cap",
+    body: "The same 0.103 USD₮ YouTube transcript quote was refused locally before any pay request was created.",
+  },
+  {
+    tone: "sun",
+    status: "Finding, 0.103 paid",
+    title: "Agent Vault card cap",
+    body: "After seller approval, Agent Vault settled 0.103 USD₮ even though the card cap is 0.10. That is why Clerk enforces its own cap first.",
+    hash: "0x9cb04c499d7776ca4e115533a1a5f58496b45c2a79e1c7d07417bb2fad360e07",
+  },
+  {
+    tone: "blue",
+    status: "Agent 10204",
+    title: "ERC-8004 identity",
+    body: "Registered from my Altana agent wallet. The agent URI is clerk.kutluhaneth.com/agent.json.",
+    hash: "0x3976ba92affc1913c7e5d833214bd7704e9da3189f17f7500204cc299d9a38a4",
+  },
+  {
+    tone: "mint",
+    status: "Live",
+    title: "ClerkLedger",
+    body: "Receipt book on Celo with its own 0.50 USD₮ daily limit.",
+    hash: "0xa53cdb23022476caefa8b8a976a6b60a8a6e10625484f80b740e17c5e5e30fb8",
+  },
+  {
+    tone: "sun",
+    status: "Capped at 0.50 USD₮",
+    title: "Permit2 approval",
+    body: "I approved a 0.50 USD₮ cap for Permit2 and set it as the session key's signature checker.",
+    hash: "0x2bda607eb98f9a9bc1436fddc99a955526e6dc48cc49b3271cd58968baf3a080",
+  },
+  {
+    tone: "red",
+    status: "Revoked",
+    title: "Session revoke",
+    body: "One tagged transaction revoked the session key on the account and in Altana KeyStore.",
+    hash: "0xf57fc9f0e9056ef6f4975b4cac60e88f196e13d836865c3c9d34aa33e4ef2f94",
   },
 ] as const;
 

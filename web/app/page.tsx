@@ -1,4 +1,4 @@
-import { CLERK, celoscan, celoscanTx, refusals, setupTxs, short } from "@/lib/clerk";
+import { CLERK, celoscan, celoscanTx, evidence, refusals, setupTxs, short } from "@/lib/clerk";
 
 const rails = [
   {
@@ -39,7 +39,7 @@ export default function Home() {
               my passwords or my treasury key.
             </p>
             <div className="cta-row">
-              <a className="btn btn-primary" href="#policy">See the policy</a>
+              <a className="btn btn-primary" href="#evidence">See the evidence</a>
               <a className="btn" href={CLERK.repo} target="_blank" rel="noreferrer">Read the code</a>
             </div>
           </div>
@@ -50,13 +50,38 @@ export default function Home() {
       <section id="job" className="section">
         <div className="wrap">
           <p className="eyebrow">The job</p>
-          <h2>A real user, a real job: me, every week.</h2>
+          <h2>A real user, a real job: KutluhanETH, every week.</h2>
           <div className="rails">
             {rails.map((r) => (
               <article key={r.n} className={`rail rail-${r.tone}`}>
                 <span className="rail-n">{r.n}</span>
                 <h3>{r.title}</h3>
                 <p>{r.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="evidence" className="section">
+        <div className="wrap">
+          <p className="eyebrow">Evidence</p>
+          <h2>Live on Celo mainnet, checked end to end.</h2>
+          <p className="lede ev-lede">
+            Named user KutluhanETH. Clerk signed in, paid, refused an over cap quote, and was revoked, all on Celo mainnet.
+            Open any hash on Celoscan. Every transaction from my Altana agent wallet carries the tag {CLERK.tag}.
+          </p>
+          <div className="ev-grid">
+            {evidence.map((e) => (
+              <article key={e.title} className={`ev ev-${e.tone}`}>
+                <span className="ev-status">{e.status}</span>
+                <h3>{e.title}</h3>
+                <p>{e.body}</p>
+                {"hash" in e && e.hash ? (
+                  <a className="ev-hash" href={celoscanTx(e.hash)} target="_blank" rel="noreferrer">
+                    {short(e.hash)}
+                  </a>
+                ) : null}
               </article>
             ))}
           </div>
@@ -99,6 +124,7 @@ export default function Home() {
               note="Identity Registry on Celo"
             />
             <Id label="ClerkLedger" value={CLERK.ledger} href={celoscan(CLERK.ledger)} note="One receipt per job, on Celo" />
+            <Id label="Agent Vault wallet" value={CLERK.agentVaultWallet} href={celoscan(CLERK.agentVaultWallet)} note="Buy payments only" />
           </div>
           <div className="empty">
             <p><strong>Live on Celo mainnet.</strong> I signed in to huggingface.co through Agent Vault without seeing the password. Transactions from my Altana agent wallet each carry my tag. Clerk quotes every Buy route and refuses it locally when the price is over its 0.05 USD₮ per request cap, before any pay request is created. A 0.103 USD₮ YouTube transcript quote was refused that way, with no spend.</p>

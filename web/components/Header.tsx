@@ -10,6 +10,7 @@ export function Header() {
         </Link>
         <nav aria-label="Main">
           <Link href="/#job">The job</Link>
+          <Link href="/#evidence">Evidence</Link>
           <Link href="/#policy">Policy</Link>
           <Link href="/#ledger">Ledger</Link>
           <Link href="/docs">Docs</Link>

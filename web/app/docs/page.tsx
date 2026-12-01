@@ -69,6 +69,15 @@ export default function Docs() {
           settlement and the later Clerk refusal are both listed on the home page.
         </p>
 
+        <h2>How to verify</h2>
+        <p>
+          A judge can follow this without spending anything. Open the Evidence cards on the home page, then open each
+          Celoscan link. Confirm the Altana agent wallet transactions carry the tag <code>{CLERK.tag}</code>. Confirm
+          agent #{CLERK.erc8004AgentId} at <a href="/agent.json">/agent.json</a>. The huggingface.co sign in used
+          placeholder tokens only. Clerk refused the 0.103 USD₮ quote locally, so that refusal has no transaction hash
+          and the Agent Vault balance did not move.
+        </p>
+
         <h2>Status</h2>
         <p>
           Live on Celo mainnet. ClerkLedger is at <a href={celoscan(CLERK.ledger)}><code>{CLERK.ledger}</code></a> and Clerk is

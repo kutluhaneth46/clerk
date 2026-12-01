@@ -24,6 +24,16 @@ Live on Celo mainnet. Every transaction below was checked on chain. The ones fro
 
 Addresses and hashes are in `deployments/celo.json`. Mainnet stages run from `agent/scripts/mainnet.ts`, one per run, and each one needs `CLERK_MAINNET=1`. Altana's grantSession and revokeSession do not tag by themselves, so `agent/src/setup.ts` puts my tag on every intent they send and refuses to send one without it. Agent Vault sign in and Buy payments run from `agent/scripts/av-signin.ts` and `agent/scripts/av-pay.ts`. The pay script quotes the route from the public Buy catalog and runs Clerk's policy first; a quote over the cap never reaches a pay request.
 
+## Verify
+
+A judge can check the live run without spending anything.
+
+1. Open https://clerk.kutluhaneth.com and read the Evidence cards. The named user is KutluhanETH.
+2. Open each Celoscan link. Transactions from the Altana agent wallet carry the tag `celo_bdf6714bcd7b`.
+3. Open https://clerk.kutluhaneth.com/agent.json for ERC-8004 agent 10204.
+4. The Agent Vault sign in used huggingface.co. Clerk only held placeholder tokens and never saw the password.
+5. The 0.01 USD₮ Chainstack payment and the 0.103 USD₮ finding sit on the Agent Vault wallet. Clerk's own 0.05 cap refusal spent nothing, because no pay request was sent.
+
 ## Layout
 
 | Path | What it is |
