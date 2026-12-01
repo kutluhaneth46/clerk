@@ -64,6 +64,21 @@
         "outcome": "paid",
         "block": "84264265",
         "at": "2026-12-01T22:43:43Z"
+      },
+      {
+        "route": "https://gateway.usebuy.ai/v1/social/youtube/tools/apify-starvibe-youtube-video-transcript",
+        "title": "Youtube Video Transcript",
+        "amount": "0.103",
+        "token": "USDT",
+        "idempotencyKey": "clerk-cap-yt-transcript-001",
+        "paymentId": "pay:jn746s9avvke1k1030yqbh63th8k9vsg:clerk-cap-yt-transcript-001",
+        "tx": "0x9cb04c499d7776ca4e115533a1a5f58496b45c2a79e1c7d07417bb2fad360e07",
+        "outcome": "paid",
+        "expected": "limit_reached",
+        "cardCapPerPayment": "0.10",
+        "note": "The 0.103 route was meant to hit the 0.10 Agent Vault per payment cap. After the first seller approval, Agent Vault settled the payment instead of refusing it.",
+        "block": "84264885",
+        "at": "2026-12-01T22:54:03Z"
       }
     ]
   }

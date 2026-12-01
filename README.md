@@ -17,6 +17,7 @@ Live on Celo mainnet. Every transaction below was checked on chain. The ones fro
 * I granted the session key its cap, allowlist and expiry, then registered it in Altana KeyStore.
 * I signed in to huggingface.co through Agent Vault. Clerk only held placeholder tokens and never saw the password.
 * I paid 0.01 USD₮ for a Chainstack Celo RPC call over x402 on Buy, from the Agent Vault wallet. Receipt: [0x7559874ed14b17a26cc650eb7def39ef5481468bd7548cbb5302e1bc07f2aab6](https://celoscan.io/tx/0x7559874ed14b17a26cc650eb7def39ef5481468bd7548cbb5302e1bc07f2aab6).
+* I then called a YouTube transcript route priced at 0.103 USD₮, above the Agent Vault card's 0.10 per payment cap, expecting a refusal. After I approved that new seller, Agent Vault settled the payment instead of returning limit_reached. Receipt: [0x9cb04c499d7776ca4e115533a1a5f58496b45c2a79e1c7d07417bb2fad360e07](https://celoscan.io/tx/0x9cb04c499d7776ca4e115533a1a5f58496b45c2a79e1c7d07417bb2fad360e07).
 * I approved a 0.50 USD₮ cap for Permit2 and set Permit2 as the session key's signature checker: [0x2bda607eb98f9a9bc1436fddc99a955526e6dc48cc49b3271cd58968baf3a080](https://celoscan.io/tx/0x2bda607eb98f9a9bc1436fddc99a955526e6dc48cc49b3271cd58968baf3a080).
 * I revoked the session key on the account and in KeyStore, in one tagged transaction: [0xf57fc9f0e9056ef6f4975b4cac60e88f196e13d836865c3c9d34aa33e4ef2f94](https://celoscan.io/tx/0xf57fc9f0e9056ef6f4975b4cac60e88f196e13d836865c3c9d34aa33e4ef2f94). KeyStore now reports the key as invalid.
 

@@ -101,7 +101,7 @@ export default function Home() {
             <Id label="ClerkLedger" value={CLERK.ledger} href={celoscan(CLERK.ledger)} note="One receipt per job, on Celo" />
           </div>
           <div className="empty">
-            <p><strong>Live on Celo mainnet.</strong> I signed in to huggingface.co through Agent Vault without seeing the password. Transactions from my Altana agent wallet each carry my tag. The Chainstack payment was settled from the Agent Vault wallet over x402.</p>
+            <p><strong>Live on Celo mainnet.</strong> I signed in to huggingface.co through Agent Vault without seeing the password. Transactions from my Altana agent wallet each carry my tag. Buy payments were settled from the Agent Vault wallet over x402, including a 0.103 USD₮ YouTube transcript call that sat above the 0.10 card cap and still went through.</p>
             <ol className="txs">
               {setupTxs.map((t) => (
                 <li key={t.hash}>
@@ -144,12 +144,13 @@ function Receipt() {
       <ul>
         <li><span>Sign in · huggingface.co</span><span className="ok">via Agent Vault</span></li>
         <li><span>x402 · Chainstack Celo RPC</span><span>0.01 USD₮</span></li>
+        <li><span>x402 · YouTube transcript, above the 0.10 cap</span><span>0.103 USD₮</span></li>
         <li><span>Permit2 · capped allowance</span><span>0.50 USD₮</span></li>
         <li><span>Session key</span><span className="no">revoked</span></li>
       </ul>
       <div className="receipt-total">
         <span>Paid over x402</span>
-        <span>0.01 USD₮</span>
+        <span>0.113 USD₮</span>
       </div>
       <p className="receipt-foot">tag {CLERK.tag}</p>
     </figure>
