@@ -55,7 +55,7 @@ export default function Docs() {
         <p>
           Live on Celo mainnet. ClerkLedger is at <a href={celoscan(CLERK.ledger)}><code>{CLERK.ledger}</code></a> and Clerk is
           agent #{CLERK.erc8004AgentId} in the Identity Registry. The three setup transactions are listed on the home page
-          and each carries my tag.
+          and each carries my tag. The session key is also in Altana KeyStore, so any third party can verify it.
         </p>
       </div>
     </section>

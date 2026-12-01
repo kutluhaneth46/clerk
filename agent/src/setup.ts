@@ -131,3 +131,40 @@ export async function taggedGrant(args: {
     await taggedLegDeps(),
   );
 }
+
+
+const SESSION_EXPIRY = 1796767734;
+const SESSION_KEY_ID = "0x3398363423e973a25e26bace624e65d1f8e9096efbd904ca17f5e971805c3bfe" as Hex;
+export { SESSION_EXPIRY, SESSION_KEY_ID };
+
+/** Build the KeyStore registerKey call for the already granted session. */
+export async function keystoreRegisterCall(publicKey: Hex) {
+  const { dirname } = await import("node:path");
+  const { fileURLToPath, pathToFileURL } = await import("node:url");
+  const base = dirname(fileURLToPath(import.meta.resolve("@altananetwork/sdk")));
+  const ks = (await import(pathToFileURL(join(base, "internal/keystore.js")).href)) as {
+    readIsValidKey: (c: unknown, n: unknown, u: Address, id: Hex) => Promise<boolean>;
+    readRegistrationFee: (c: unknown, n: unknown) => Promise<bigint>;
+    buildAdditionalRegisterCall: (a: { publicKey: Hex; fee: bigint; network: unknown; expiry?: number }) => Call;
+  };
+  const cfg = (await import(pathToFileURL(join(base, "config.js")).href)) as { CELO: unknown };
+  const { createClerkPublicClient } = await import("./wallet.js");
+  const pc = createClerkPublicClient("celo");
+  const already = await ks.readIsValidKey(pc, cfg.CELO, WALLETS.agentWallet, SESSION_KEY_ID);
+  if (already) return { already: true as const };
+  const fee = await ks.readRegistrationFee(pc, cfg.CELO);
+  const call = ks.buildAdditionalRegisterCall({ publicKey, fee, network: cfg.CELO, expiry: SESSION_EXPIRY });
+  return { already: false as const, fee, call };
+}
+
+export async function keyIsValid(): Promise<boolean> {
+  const { dirname } = await import("node:path");
+  const { fileURLToPath, pathToFileURL } = await import("node:url");
+  const base = dirname(fileURLToPath(import.meta.resolve("@altananetwork/sdk")));
+  const ks = (await import(pathToFileURL(join(base, "internal/keystore.js")).href)) as {
+    readIsValidKey: (c: unknown, n: unknown, u: Address, id: Hex) => Promise<boolean>;
+  };
+  const cfg = (await import(pathToFileURL(join(base, "config.js")).href)) as { CELO: unknown };
+  const { createClerkPublicClient } = await import("./wallet.js");
+  return ks.readIsValidKey(createClerkPublicClient("celo"), cfg.CELO, WALLETS.agentWallet, SESSION_KEY_ID);
+}

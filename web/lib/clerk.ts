@@ -21,6 +21,7 @@ export const setupTxs = [
   { label: "Registered my ERC-8004 identity as agent #10204", hash: "0x3976ba92affc1913c7e5d833214bd7704e9da3189f17f7500204cc299d9a38a4" },
   { label: "Deployed ClerkLedger and set its USD₮ daily limit", hash: "0xa53cdb23022476caefa8b8a976a6b60a8a6e10625484f80b740e17c5e5e30fb8" },
   { label: "Granted the session key its cap, allowlist and expiry", hash: "0x62fa3a60bf8dee6d397034e56e7727f77448317d2dcf0bacae44cab9b66fd4f0" },
+  { label: "Registered the session key in Altana KeyStore", hash: "0x89f6fdd1b59415c6451c27ff2cacd526395968dc9c73cdf47ae7895a2721418a" },
 ] as const;
 
 export const celoscanTx = (h: string) => `https://celoscan.io/tx/${h}`;

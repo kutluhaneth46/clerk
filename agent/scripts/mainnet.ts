@@ -3,6 +3,7 @@
 //   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts register
 //   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts deploy
 //   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts grant
+//   CLERK_MAINNET=1 npx tsx scripts/mainnet.ts keystore
 //   npx tsx scripts/mainnet.ts verify <txHash>         read only
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { CELO, createPrivateKeySigner, signerFromPrivateKey, NATIVE_TOKEN, buildErc8004RegisterCall } from "@altananetwork/sdk";
@@ -13,7 +14,7 @@ import { AGENT_CARD_URL, ATTRIBUTION_TAG, ERC8004, KEY_FILES, WALLETS } from "..
 import { createClerkAltanaClient, confirmTagged } from "../src/altana.js";
 import { loadKey } from "../src/keys.js";
 import { createClerkPublicClient } from "../src/wallet.js";
-import { ledgerAddress, ledgerDeployCalls, POLICY, sessionExpiry, sessionPermissions, taggedGrant, tagged } from "../src/setup.js";
+import { ledgerAddress, ledgerDeployCalls, POLICY, sessionExpiry, sessionPermissions, taggedGrant, tagged, keystoreRegisterCall, keyIsValid, SESSION_KEY_ID } from "../src/setup.js";
 
 const LOG = "/workspace/clerk-notes/mainnet-log.json";
 const stage = process.argv[2] ?? "quote";
@@ -55,6 +56,15 @@ if (stage === "quote") {
     feeToken: NATIVE_TOKEN, feeSpendLimit: POLICY.feeDailyCap, register: false,
   });
   console.log("grant quote"); show(q3);
+  const session = signerFromPrivateKey(loadKey(KEY_FILES.session));
+  const built = await keystoreRegisterCall(session.publicKey);
+  if (built.already) console.log("keystore already registered");
+  else {
+    console.log("keystore fee", built.fee.toString());
+    const q4 = await client.quoteExecute({ wallet, signer: admin, calls: [built.call], feeToken: NATIVE_TOKEN });
+    console.log("keystore quote"); show(q4);
+  }
+  console.log("KeyStore isValidKey", await keyIsValid());
 } else if (stage === "register") {
   if (await pc.getCode({ address: WALLETS.agentWallet })) console.log("note: wallet already delegated");
   const r = await client.execute({ wallet, signer: admin, calls: [registerCall()], agentIdentity: false });
@@ -94,6 +104,20 @@ if (stage === "quote") {
   show(printable);
   note({ stage, result: printable });
   for (const leg of res.legs) if (leg.transactionHash) { await confirmTagged(pc, leg.transactionHash); console.log("TAG VERIFIED", leg.transactionHash); }
+} else if (stage === "keystore") {
+  const session = signerFromPrivateKey(loadKey(KEY_FILES.session));
+  const built = await keystoreRegisterCall(session.publicKey);
+  if (built.already) { console.log("already registered in KeyStore", SESSION_KEY_ID); process.exit(0); }
+  console.log("registration fee wei", built.fee.toString());
+  const r = await client.execute({ wallet, signer: admin, calls: [built.call], agentIdentity: false, feeToken: NATIVE_TOKEN });
+  show(r);
+  note({ stage, result: r, keyId: SESSION_KEY_ID });
+  if (r.status !== "CONFIRMED" || !r.transactionHash) throw new Error("keystore register did not confirm, stop");
+  await confirmTagged(pc, r.transactionHash);
+  console.log("TAG VERIFIED on chain for", r.transactionHash);
+  const ok = await keyIsValid();
+  console.log("KeyStore isValidKey", ok, SESSION_KEY_ID);
+  if (!ok) throw new Error("KeyStore does not yet show the session as valid");
 } else if (stage === "verify") {
   const hash = process.argv[3] as Hex;
   const v = await verifyTx({ client: pc, hash });

@@ -25,6 +25,12 @@
       "ClerkLedger.record(bytes32,bytes32,address,uint256,bytes32,bytes32)",
       "USDT.transfer(address,uint256)"
     ],
-    "spend": ["500000 USDT units per day", "4 CELO per day for relay fees"]
+    "spend": [
+      "500000 USDT units per day",
+      "4 CELO per day for relay fees"
+    ],
+    "keystoreTx": "0x89f6fdd1b59415c6451c27ff2cacd526395968dc9c73cdf47ae7895a2721418a",
+    "keyId": "0x3398363423e973a25e26bace624e65d1f8e9096efbd904ca17f5e971805c3bfe",
+    "keyStore": "0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c"
   }
 }
