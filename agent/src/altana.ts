@@ -16,6 +16,8 @@ export interface AltanaOptions {
   network: "celo" | "celoSepolia";
   /** Off by default so no identity transaction can go out before I decide to register. */
   registerIdentity?: boolean;
+  /** Quotes only. Skips the mainnet lock, the caller promises not to send. */
+  quoteOnly?: boolean;
 }
 
 /**
@@ -23,7 +25,7 @@ export interface AltanaOptions {
  * on every call the wallet or the session key sends through the relay.
  */
 export function createClerkAltanaClient(opts: AltanaOptions) {
-  if (opts.network === "celo" && !mainnetAllowed()) {
+  if (opts.network === "celo" && !opts.quoteOnly && !mainnetAllowed()) {
     throw new BroadcastRefused("Celo mainnet is locked for this run, set CLERK_MAINNET=1 to unlock");
   }
   return createClient({

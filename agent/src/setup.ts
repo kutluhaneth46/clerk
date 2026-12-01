@@ -1,0 +1,133 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { tagCalls, attributionTag, attributionCodes, NATIVE_TOKEN } from "@altananetwork/sdk";
+import {
+  concat,
+  encodeAbiParameters,
+  encodeFunctionData,
+  getContractAddress,
+  keccak256,
+  parseEther,
+  stringToHex,
+  type Address,
+  type Hex,
+} from "viem";
+import { ATTRIBUTION_TAG, CELO_TOKENS, WALLETS } from "./config.js";
+import { carriesTag } from "./altana.js";
+import { BroadcastRefused } from "./guard.js";
+
+/** Deterministic deployer, present on Celo mainnet. */
+export const CREATE2_FACTORY: Address = "0x4e59b44847b379578588920cA78FbF26c0B4956C";
+export const LEDGER_SALT: Hex = keccak256(stringToHex("clerk-ledger-v1"));
+
+/** Policy I grant the session key. Matches the table on the site. */
+export const POLICY = {
+  usdtDailyCap: 500_000n, // 0.50 USDT, 6 decimals
+  usdtPerRequest: 50_000n, // 0.05 USDT, enforced by Clerk before it signs
+  feeDailyCap: parseEther("4"), // CELO the session may spend on relay fees per day, about 0.25 USD
+  expiryDays: 7,
+} as const;
+
+export const RECORD_SIGNATURE = "record(bytes32,bytes32,address,uint256,bytes32,bytes32)";
+export const TRANSFER_SIGNATURE = "transfer(address,uint256)";
+
+const ledgerAbi = [
+  { type: "function", name: "setDailyLimit", stateMutability: "nonpayable", inputs: [{ name: "token", type: "address" }, { name: "limit", type: "uint256" }], outputs: [] },
+] as const;
+
+export function ledgerInitCode(owner: Address = WALLETS.agentWallet, writer: Address = WALLETS.agentWallet): Hex {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const artifact = JSON.parse(readFileSync(join(here, "../../contracts/out/ClerkLedger.sol/ClerkLedger.json"), "utf8"));
+  const args = encodeAbiParameters([{ type: "address" }, { type: "address" }], [owner, writer]);
+  return concat([artifact.bytecode.object as Hex, args]);
+}
+
+export function ledgerAddress(): Address {
+  return getContractAddress({ opcode: "CREATE2", from: CREATE2_FACTORY, salt: LEDGER_SALT, bytecode: ledgerInitCode() });
+}
+
+/** One transaction: deploy ClerkLedger through the deterministic deployer, then set the USDT daily limit. */
+export function ledgerDeployCalls() {
+  return [
+    { to: CREATE2_FACTORY, data: concat([LEDGER_SALT, ledgerInitCode()]) },
+    {
+      to: ledgerAddress(),
+      data: encodeFunctionData({ abi: ledgerAbi, functionName: "setDailyLimit", args: [CELO_TOKENS.USDT, POLICY.usdtDailyCap] }),
+    },
+  ];
+}
+
+export function sessionPermissions(ledger: Address) {
+  return {
+    calls: [
+      { to: ledger, signature: RECORD_SIGNATURE },
+      { to: CELO_TOKENS.USDT, signature: TRANSFER_SIGNATURE },
+    ],
+    spend: [{ limit: POLICY.usdtDailyCap, period: "day" as const, token: CELO_TOKENS.USDT }],
+  };
+}
+
+export function sessionExpiry(now = Date.now()) {
+  return Math.floor(now / 1000) + POLICY.expiryDays * 24 * 60 * 60;
+}
+
+export const TAG_BYTES: Hex = attributionTag(attributionCodes(ATTRIBUTION_TAG));
+export { NATIVE_TOKEN };
+
+type Call = { to: Address; value?: bigint; data?: Hex };
+
+/** A value free call to an address nobody controls. Carries the tag when an intent has no call of its own. */
+export const TAG_CARRIER: Address = "0x000000000000000000000000000000000000dEaD";
+
+/** Same tagging the SDK applies to execute: the tag goes on the end of the last call that has data. */
+export function tagged(calls: readonly Call[]): readonly Call[] {
+  const out: readonly Call[] =
+    calls.length > 0 ? tagCalls(calls, TAG_BYTES, { session: false }) : [{ to: TAG_CARRIER, value: 0n, data: TAG_BYTES }];
+  if (!out.some((c) => (c.data !== undefined && carriesTag(c.data)))) throw new BroadcastRefused("no call in this intent carries the tag");
+  return out;
+}
+
+type LegDeps = Record<string, (...a: any[]) => any>;
+
+/**
+ * The SDK's session legs, with the tag put on every intent grantSession sends.
+ * grantSession does not tag by itself, and an untagged transaction from the
+ * agent wallet is one I will not send.
+ */
+export async function taggedLegDeps(): Promise<LegDeps> {
+  const base = dirname(fileURLToPath(import.meta.resolve("@altananetwork/sdk")));
+  const mod = (await import(pathToFileURL(join(base, "internal/sessionLegs.js")).href)) as { realSessionLegDeps: LegDeps };
+  const real = mod.realSessionLegDeps;
+  return {
+    ...real,
+    submitAccountIntent: (network: unknown, args: { calls: readonly Call[] }) =>
+      real.submitAccountIntent!(network, { ...args, calls: tagged(args.calls) }),
+    submitRegistry: (registry: unknown, args: { calls: readonly Call[] }) =>
+      real.submitRegistry!(registry, { ...args, calls: tagged(args.calls) }),
+    // Cache proofs are not used on Celo. Refuse them instead of sending them untagged.
+    proveIntoCache: () => {
+      throw new BroadcastRefused("cache proofs are not tagged, not expected on Celo");
+    },
+  };
+}
+
+export async function taggedGrant(args: {
+  wallet: { address: Address };
+  signer: unknown;
+  opts: Record<string, unknown>;
+  network: unknown;
+  feeToken?: Address | readonly Address[];
+}) {
+  const base = dirname(fileURLToPath(import.meta.resolve("@altananetwork/sdk")));
+  const g = (await import(pathToFileURL(join(base, "grantSession.js")).href)) as {
+    runGrantSession: (...a: any[]) => Promise<any>;
+  };
+  return g.runGrantSession(
+    args.wallet,
+    args.signer,
+    args.opts,
+    { networks: [args.network], agentIdentity: false, ...(args.feeToken ? { feeToken: args.feeToken } : {}) },
+    await taggedLegDeps(),
+  );
+}

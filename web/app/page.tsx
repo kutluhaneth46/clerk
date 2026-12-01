@@ -1,4 +1,4 @@
-import { CLERK, celoscan, short } from "@/lib/clerk";
+import { CLERK, celoscan, celoscanTx, setupTxs, short } from "@/lib/clerk";
 
 const rails = [
   {
@@ -77,8 +77,9 @@ export default function Home() {
             <div><dt>Daily cap</dt><dd>{CLERK.policy.dailyCap}</dd></div>
             <div><dt>Per request</dt><dd>{CLERK.policy.perRequest}</dd></div>
             <div><dt>Expiry</dt><dd>{CLERK.policy.expiry}</dd></div>
+            <div><dt>Relay fees</dt><dd>{CLERK.policy.fees}</dd></div>
             <div><dt>Allowlist</dt><dd>{CLERK.policy.allowlist.join(" · ")}</dd></div>
-            <div><dt>Session</dt><dd><span className="pill pill-wait">Not granted yet</span></dd></div>
+            <div><dt>Session</dt><dd><span className="pill pill-ok">Granted until {CLERK.sessionUntil}</span></dd></div>
           </dl>
         </div>
       </section>
@@ -97,12 +98,19 @@ export default function Home() {
               href={celoscan(CLERK.identityRegistry)}
               note="Identity Registry on Celo"
             />
+            <Id label="ClerkLedger" value={CLERK.ledger} href={celoscan(CLERK.ledger)} note="One receipt per job, on Celo" />
           </div>
           <div className="empty">
-            <p>
-              <strong>No mainnet activity yet.</strong> The first run will show here with every payment, the policy that allowed it
-              and its Celoscan link.
-            </p>
+            <p><strong>Setup on Celo mainnet.</strong> Every transaction below carries my tag.</p>
+            <ol className="txs">
+              {setupTxs.map((t) => (
+                <li key={t.hash}>
+                  <span>{t.label}</span>
+                  <a href={celoscanTx(t.hash)} target="_blank" rel="noreferrer">{short(t.hash)}</a>
+                </li>
+              ))}
+            </ol>
+            <p className="muted">Payments and receipts from real runs will be listed here next.</p>
           </div>
         </div>
       </section>

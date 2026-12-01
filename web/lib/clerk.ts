@@ -4,15 +4,25 @@ export const CLERK = {
   sessionKey: "0x3b1ff7666173A39e9681CAfadEa30d3f4A1E6F21",
   identityRegistry: "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
   usdt: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e",
-  erc8004AgentId: null as string | null,
+  erc8004AgentId: "10204" as string | null,
+  ledger: "0xe77648F2C7D3D3fc998a0A2520474AE6D77D26DC",
+  sessionUntil: "8 Dec 2026 22:08 UTC",
   repo: "https://github.com/kutluhaneth46/clerk",
   policy: {
     dailyCap: "0.50 USD₮ per day",
     perRequest: "0.05 USD₮ per request",
     expiry: "7 days from grant",
+    fees: "up to 4 CELO per day",
     allowlist: ["USD₮ on Celo", "ClerkLedger"],
   },
 } as const;
 
+export const setupTxs = [
+  { label: "Registered my ERC-8004 identity as agent #10204", hash: "0x3976ba92affc1913c7e5d833214bd7704e9da3189f17f7500204cc299d9a38a4" },
+  { label: "Deployed ClerkLedger and set its USD₮ daily limit", hash: "0xa53cdb23022476caefa8b8a976a6b60a8a6e10625484f80b740e17c5e5e30fb8" },
+  { label: "Granted the session key its cap, allowlist and expiry", hash: "0x62fa3a60bf8dee6d397034e56e7727f77448317d2dcf0bacae44cab9b66fd4f0" },
+] as const;
+
+export const celoscanTx = (h: string) => `https://celoscan.io/tx/${h}`;
 export const celoscan = (a: string) => `https://celoscan.io/address/${a}`;
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;

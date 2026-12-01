@@ -114,3 +114,9 @@ a.id-value:hover { color: var(--red); }
   .header nav a:nth-child(3) { display: none; }
   .ids { grid-template-columns: 1fr; }
 }
+
+.pill-ok { background: var(--mint); }
+.empty .muted { margin-top: 14px; opacity: 0.75; }
+.txs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.txs li { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 2px dashed var(--ink); padding-top: 10px; }
+.txs a { font-family: var(--mono, ui-monospace, monospace); color: var(--blue, #1b1bff); font-weight: 700; }

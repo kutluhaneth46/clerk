@@ -10,7 +10,13 @@ Built for Agents Open for Business on Celo mainnet. Site: https://clerk.kutluhan
 
 ## Status
 
-Preview. Scaffold, contract, guards and tests are in place. No mainnet transaction has been sent yet.
+Live on Celo mainnet. Three setup transactions are out, each carries my tag and each was checked on chain:
+
+* I registered my ERC-8004 identity as agent 10204, with the agent URI at clerk.kutluhaneth.com/agent.json.
+* I deployed ClerkLedger at 0xe77648F2C7D3D3fc998a0A2520474AE6D77D26DC and set its USD₮ daily limit.
+* I granted the session key its cap, allowlist and expiry.
+
+Addresses and hashes are in `deployments/celo.json`. The three stages run from `agent/scripts/mainnet.ts`, one per run, and each one needs `CLERK_MAINNET=1`. Altana's grantSession does not tag by itself, so `agent/src/setup.ts` puts my tag on every intent it sends and refuses to send one without it.
 
 ## Layout
 

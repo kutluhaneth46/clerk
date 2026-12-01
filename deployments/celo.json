@@ -1,0 +1,30 @@
+{
+  "chainId": 42220,
+  "attributionTag": "celo_bdf6714bcd7b",
+  "agentWallet": "0x3F6463b5A95b19A8ACE3364809a050B46a6d7600",
+  "sessionKey": "0x3b1ff7666173A39e9681CAfadEa30d3f4A1E6F21",
+  "erc8004": {
+    "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "agentId": 10204,
+    "agentURI": "https://clerk.kutluhaneth.com/agent.json",
+    "tx": "0x3976ba92affc1913c7e5d833214bd7704e9da3189f17f7500204cc299d9a38a4"
+  },
+  "clerkLedger": {
+    "address": "0xe77648F2C7D3D3fc998a0A2520474AE6D77D26DC",
+    "deployedVia": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+    "tx": "0xa53cdb23022476caefa8b8a976a6b60a8a6e10625484f80b740e17c5e5e30fb8",
+    "owner": "0x3F6463b5A95b19A8ACE3364809a050B46a6d7600",
+    "writer": "0x3F6463b5A95b19A8ACE3364809a050B46a6d7600",
+    "usdtDailyLimit": "500000"
+  },
+  "session": {
+    "tx": "0x62fa3a60bf8dee6d397034e56e7727f77448317d2dcf0bacae44cab9b66fd4f0",
+    "keyHash": "0x57d0fce4140ae0c9a640922f4756b39db336b95f368ffafa4fe48721eb6f0a7a",
+    "expiry": 1796767734,
+    "calls": [
+      "ClerkLedger.record(bytes32,bytes32,address,uint256,bytes32,bytes32)",
+      "USDT.transfer(address,uint256)"
+    ],
+    "spend": ["500000 USDT units per day", "4 CELO per day for relay fees"]
+  }
+}

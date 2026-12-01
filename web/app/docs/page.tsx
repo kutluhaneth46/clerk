@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CLERK } from "@/lib/clerk";
+import { CLERK, celoscan } from "@/lib/clerk";
 
 export const metadata: Metadata = { title: "Docs · Clerk" };
 
@@ -30,6 +30,7 @@ export default function Docs() {
           <li>Daily cap: {CLERK.policy.dailyCap}</li>
           <li>Per request cap: {CLERK.policy.perRequest}</li>
           <li>Expiry: {CLERK.policy.expiry}</li>
+          <li>Relay fees: {CLERK.policy.fees}</li>
           <li>Allowlist: {CLERK.policy.allowlist.join(", ")}</li>
         </ul>
         <p>
@@ -51,7 +52,11 @@ export default function Docs() {
         </p>
 
         <h2>Status</h2>
-        <p>Preview. No mainnet transaction has been sent yet.</p>
+        <p>
+          Live on Celo mainnet. ClerkLedger is at <a href={celoscan(CLERK.ledger)}><code>{CLERK.ledger}</code></a> and Clerk is
+          agent #{CLERK.erc8004AgentId} in the Identity Registry. The three setup transactions are listed on the home page
+          and each carries my tag.
+        </p>
       </div>
     </section>
   );
